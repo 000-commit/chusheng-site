@@ -2,136 +2,462 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#07060b">
 <title>初升</title>
 <style>
+  /* ───── 基调 ───── */
   :root {
-    --bg: #0a0b0e;
-    --fg: #e8eaed;
-    --dim: #8b93a1;
-    --line: #1e2128;
-    --accent: #7cc4ff;
+    --ink: #f2ede6;
+    --dim: rgba(242, 237, 230, 0.42);
+    --faint: rgba(242, 237, 230, 0.16);
+    --line: rgba(242, 237, 230, 0.13);
+    --warm: #ffbe8c;
+    --serif: "Songti SC", "Source Han Serif SC", "Noto Serif SC", "SimSun", "STSong", "Times New Roman", serif;
+    --sans: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
   }
-  @media (prefers-color-scheme: light) {
-    :root {
-      --bg: #fbfbfc;
-      --fg: #14161a;
-      --dim: #5c6572;
-      --line: #e3e6eb;
-      --accent: #0b6bcb;
-    }
-  }
+
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
-  body {
+
+  html, body {
+    height: 100%;
     margin: 0;
-    background: var(--bg);
-    color: var(--fg);
-    font: 16px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
-          "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    background: #07060b;
+  }
+
+  body {
+    color: var(--ink);
+    font-family: var(--sans);
     -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow: hidden;
+  }
+
+  /* ───── 生成式天色 ───── */
+  #sky {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 0;
+  }
+
+  /* 颗粒：给数码感的画面加一点胶片噪点 */
+  .grain {
+    position: fixed;
+    inset: -50%;
+    z-index: 1;
+    pointer-events: none;
+    opacity: 0.055;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    background-size: 160px 160px;
+    animation: drift 6s steps(6) infinite;
+  }
+  @keyframes drift {
+    0%   { transform: translate(0, 0); }
+    17%  { transform: translate(-3%, 2%); }
+    33%  { transform: translate(2%, -3%); }
+    50%  { transform: translate(-2%, -2%); }
+    67%  { transform: translate(3%, 1%); }
+    83%  { transform: translate(-1%, 3%); }
+    100% { transform: translate(0, 0); }
+  }
+
+  /* 指针微光 */
+  .halo {
+    position: fixed;
+    width: 58vmax;
+    height: 58vmax;
+    left: 0; top: 0;
+    z-index: 1;
+    pointer-events: none;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 198, 150, 0.075) 0%, rgba(255, 170, 120, 0.03) 38%, transparent 68%);
+    transform: translate3d(-50%, -50%, 0);
+    transition: opacity 1.2s ease;
+    opacity: 0;
+  }
+
+  /* ───── 版面 ───── */
+  main {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    height: 100dvh;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: clamp(1.4rem, 4vh, 3rem) clamp(1.4rem, 5vw, 4.5rem);
+    max-width: 84rem;
+    margin: 0 auto;
+  }
+
+  /* 顶部题签 */
+  .label {
     display: flex;
     align-items: center;
-    justify-content: center;
-    padding: 2rem 1.25rem;
-  }
-  main { width: 100%; max-width: 34rem; }
-
-  .mark {
-    font-size: 3.25rem;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-    margin: 0 0 0.35rem;
-  }
-  .sub {
+    gap: 0.85rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
     color: var(--dim);
-    font-size: 0.95rem;
-    margin: 0 0 2.5rem;
   }
-  .sub span { color: var(--accent); }
+  .label .bead {
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: var(--warm);
+    box-shadow: 0 0 12px 1px rgba(255, 190, 140, 0.75);
+    flex: none;
+    animation: pulse 4.2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.55; transform: scale(0.85); }
+    50%      { opacity: 1;    transform: scale(1.1); }
+  }
+  .label .tag { font-family: var(--mono); letter-spacing: 0.18em; }
+  .label .grow { flex: 1; height: 1px; background: var(--line); }
 
-  hr {
-    border: 0;
-    border-top: 1px solid var(--line);
-    margin: 2rem 0;
-  }
-
-  .note {
-    margin: 0 0 2rem;
-    color: var(--fg);
-  }
-  .note strong { font-weight: 600; }
-
-  ul.links {
-    list-style: none;
-    padding: 0;
-    margin: 0 0 2.5rem;
-  }
-  ul.links li {
+  /* 主体 */
+  .stage {
     display: flex;
-    align-items: baseline;
-    gap: 0.75rem;
-    padding: 0.6rem 0;
-    border-bottom: 1px solid var(--line);
-  }
-  ul.links li:last-child { border-bottom: 0; }
-  ul.links .k {
-    flex: 0 0 6.5rem;
-    color: var(--dim);
-    font-size: 0.85rem;
-  }
-  ul.links a, ul.links .v {
-    color: var(--fg);
-    text-decoration: none;
-    border-bottom: 1px solid transparent;
-    transition: border-color .15s, color .15s;
-  }
-  ul.links a:hover {
-    color: var(--accent);
-    border-bottom-color: var(--accent);
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: clamp(0.9rem, 2.2vh, 1.8rem);
+    padding-block: clamp(1rem, 4vh, 3rem);
   }
 
-  footer {
-    color: var(--dim);
-    font-size: 0.8rem;
-    line-height: 1.9;
+  .catalogue {
+    font-family: var(--mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.5em;
+    color: var(--faint);
+    text-transform: uppercase;
   }
-  footer code {
-    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+  .title {
+    margin: 0;
+    font-family: var(--serif);
+    font-weight: 300;
+    font-size: clamp(4.2rem, 15.5vw, 12.5rem);
+    line-height: 0.94;
+    letter-spacing: 0.2em;
+    margin-right: -0.2em;
+    color: var(--ink);
+    text-shadow:
+      0 0 70px rgba(255, 190, 140, 0.26),
+      0 0 170px rgba(255, 150, 110, 0.14);
+    will-change: transform;
+  }
+  .title span { display: inline-block; }
+
+  .kicker {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: clamp(0.66rem, 1.35vw, 0.82rem);
+    letter-spacing: 0.32em;
+    color: var(--dim);
+    text-transform: lowercase;
+  }
+  .kicker em {
+    font-style: normal;
+    color: var(--warm);
+  }
+
+  /* 底部信息 */
+  .foot {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.9rem, 2vh, 1.4rem);
+  }
+
+  .rule {
+    height: 1px;
+    background: linear-gradient(90deg, var(--faint), rgba(242, 237, 230, 0.05));
+    transform-origin: left;
+    animation: draw 1.6s cubic-bezier(.22,.9,.24,1) 0.5s both;
+  }
+  @keyframes draw {
+    from { transform: scaleX(0); }
+    to   { transform: scaleX(1); }
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(1.4rem, 5vw, 3.6rem);
+    margin: 0;
+  }
+  .meta div { display: flex; flex-direction: column; gap: 0.42rem; }
+  .meta dt {
+    font-size: 0.58rem;
+    letter-spacing: 0.36em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .meta dd {
+    margin: 0;
+    font-family: var(--mono);
     font-size: 0.78rem;
-    color: var(--fg);
+    letter-spacing: 0.1em;
+    color: rgba(242, 237, 230, 0.76);
+  }
+
+  .sign {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    font-size: 0.56rem;
+    letter-spacing: 0.26em;
+    color: var(--faint);
+    text-transform: uppercase;
+    flex-wrap: wrap;
+  }
+  .sign .r { font-family: var(--mono); letter-spacing: 0.14em; }
+
+  /* 右侧竖排边栏 */
+  .rail {
+    position: fixed;
+    right: clamp(0.5rem, 1.6vw, 1.4rem);
+    top: 50%;
+    z-index: 2;
+    transform: translateY(-50%) rotate(180deg);
+    writing-mode: vertical-rl;
+    font-family: var(--mono);
+    font-size: 0.55rem;
+    letter-spacing: 0.55em;
+    color: var(--faint);
+    text-transform: uppercase;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ───── 入场 ───── */
+  .rise { animation: rise 1.25s cubic-bezier(.16,.84,.3,1) both; }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(22px); filter: blur(10px); }
+    to   { opacity: 1; transform: none; filter: none; }
+  }
+  .d1 { animation-delay: 0.10s; }
+  .d2 { animation-delay: 0.26s; }
+  .d3 { animation-delay: 0.42s; }
+  .d4 { animation-delay: 0.58s; }
+
+  /* ───── 自适应 ───── */
+  @media (max-width: 640px) {
+    main { padding-inline: 1.35rem; }
+    .title { letter-spacing: 0.14em; margin-right: -0.14em; font-size: clamp(3.6rem, 22vw, 7rem); }
+    .rail { display: none; }
+    .label { font-size: 0.58rem; letter-spacing: 0.26em; }
+    .meta { gap: 1.2rem 2rem; }
+  }
+
+  @media (max-height: 560px) {
+    .catalogue { display: none; }
+    .stage { padding-block: 0.6rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+    .grain { opacity: 0.04; }
   }
 </style>
 </head>
 <body>
+
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="grain" aria-hidden="true"></div>
+<div class="halo" id="halo" aria-hidden="true"></div>
+
 <main>
 
-  <h1 class="mark">初升</h1>
-  <p class="sub"><span>chusheng.hidns.vip</span> · 私人小站</p>
+  <header class="label rise d1">
+    <span class="bead"></span>
+    <span>私人小站</span>
+    <span class="grow"></span>
+    <span class="tag">hidns · vip</span>
+  </header>
 
-  <p class="note">
-    这里给自己和朋友留个落脚点。不放广告，不做索引，不欢迎搜索引擎。
-  </p>
+  <section class="stage">
+    <p class="catalogue rise d2">I — III</p>
+    <h1 class="title rise d2"><span>初</span><span>升</span></h1>
+    <p class="kicker rise d3">chu<em>sheng</em>.hidns.vip</p>
+  </section>
 
-  <ul class="links">
-    <li><span class="k">联系方式</span><a href="mailto:hello@chusheng.hidns.vip">hello@chusheng.hidns.vip</a></li>
-    <li><span class="k">状态</span><span class="v">刚开张，还在往里搬东西</span></li>
-    <li><span class="k">更新</span><span class="v" id="built">—</span></li>
-  </ul>
+  <div class="foot">
+    <div class="rule"></div>
 
-  <hr>
+    <dl class="meta rise d4">
+      <div><dt>起始</dt><dd>2026.11.26</dd></div>
+      <div><dt>状态</dt><dd>还在往里搬东西</dd></div>
+      <div><dt>来客</dt><dd>自己人</dd></div>
+    </dl>
 
-  <footer>
-    <div>chu­sheng.hidns.vip · 由 <code>hidns.vip</code> 提供解析</div>
-    <div>本页仅供私人浏览，请勿转发</div>
-  </footer>
+    <div class="sign">
+      <span>仅供私人浏览 · 请勿转发</span>
+      <span class="r">NO. 8505</span>
+    </div>
+  </div>
 
 </main>
+
+<div class="rail" aria-hidden="true">365 days · a small light</div>
+
 <script>
-  // 静态页没有构建时间，用文档自身的时间戳做占位，避免写死日期
-  document.getElementById('built').textContent = new Date().toLocaleDateString('zh-CN');
+(() => {
+  const canvas = document.getElementById('sky');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const halo = document.getElementById('halo');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  let W = 0, H = 0, DPR = 1;
+
+  function resize() {
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width  = Math.round(W * DPR);
+    canvas.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (reduce) draw(0);          // 静态渲染一帧即可
+  }
+
+  // 指针视差（带惯性的缓动）
+  const p = { x: 0, y: 0, tx: 0, ty: 0 };
+  window.addEventListener('pointermove', (e) => {
+    p.tx = (e.clientX / W) - 0.5;
+    p.ty = (e.clientY / H) - 0.5;
+    halo.style.left = e.clientX + 'px';
+    halo.style.top  = e.clientY + 'px';
+    halo.style.opacity = '1';
+  }, { passive: true });
+  window.addEventListener('pointerleave', () => { halo.style.opacity = '0'; });
+
+  function draw(t) {
+    const horizon = H * 0.755;
+    const minSide = Math.min(W, H);
+
+    p.x += (p.tx - p.x) * 0.045;
+    p.y += (p.ty - p.y) * 0.045;
+
+    // 1. 夜幕
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0.00, '#06050a');
+    sky.addColorStop(0.42, '#0a0812');
+    sky.addColorStop(0.72, '#150f1c');
+    sky.addColorStop(1.00, '#1d1220');
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. 两团极淡的星云，缓慢漂移
+    const slow = t * 0.00006;
+    blob(W * (0.28 + Math.sin(slow) * 0.05), H * 0.30, minSide * 0.72, 'rgba(96, 108, 200, 0.085)');
+    blob(W * (0.74 + Math.cos(slow * 1.3) * 0.05), H * 0.58, minSide * 0.62, 'rgba(150, 90, 170, 0.075)');
+
+    function blob(cx, cy, r, color) {
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, color);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+    }
+
+    // 3. 地平线以上的暖辉
+    const glowX = W * 0.5 + p.x * 46;
+    const breath = reduce ? 0 : Math.sin(t * 0.00021);
+    const glowY = horizon - minSide * 0.02;
+    const bloom = ctx.createRadialGradient(
+      glowX, glowY, 0,
+      glowX, glowY, minSide * 0.92
+    );
+    bloom.addColorStop(0.00, `rgba(255, 208, 168, ${0.30 + breath * 0.03})`);
+    bloom.addColorStop(0.22, 'rgba(238, 140, 108, 0.16)');
+    bloom.addColorStop(0.52, 'rgba(150, 78, 122, 0.07)');
+    bloom.addColorStop(1.00, 'rgba(0,0,0,0)');
+    ctx.fillStyle = bloom;
+    ctx.fillRect(0, 0, W, H);
+
+    // 4. 初升的日轮：只露地平线上的一截
+    const sunR  = minSide * (0.265 + breath * 0.004);
+    const sunCx = glowX;
+    const sunCy = horizon + sunR * 0.62 - minSide * 0.035 + breath * 3;
+    const sun = ctx.createRadialGradient(sunCx, sunCy, sunR * 0.04, sunCx, sunCy, sunR);
+    sun.addColorStop(0.00, 'rgba(255, 244, 224, 0.96)');
+    sun.addColorStop(0.30, 'rgba(255, 200, 148, 0.72)');
+    sun.addColorStop(0.62, 'rgba(228, 128, 108, 0.30)');
+    sun.addColorStop(0.88, 'rgba(180, 84, 104, 0.07)');
+    sun.addColorStop(1.00, 'rgba(0,0,0,0)');
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, horizon);
+    ctx.clip();
+    ctx.fillStyle = sun;
+    ctx.fillRect(0, 0, W, horizon);
+    ctx.restore();
+
+    // 5. 地平线：一道极细的光
+    const line = ctx.createLinearGradient(0, 0, W, 0);
+    line.addColorStop(0.00, 'rgba(255, 190, 140, 0)');
+    line.addColorStop(0.32, 'rgba(255, 205, 160, 0.30)');
+    line.addColorStop(0.50, 'rgba(255, 226, 192, 0.52)');
+    line.addColorStop(0.68, 'rgba(255, 205, 160, 0.30)');
+    line.addColorStop(1.00, 'rgba(255, 190, 140, 0)');
+    ctx.fillStyle = line;
+    ctx.fillRect(0, horizon - 0.5, W, 1);
+
+    // 6. 地面：一层逆光雾
+    const ground = ctx.createLinearGradient(0, horizon, 0, H);
+    ground.addColorStop(0, 'rgba(28, 16, 26, 0.35)');
+    ground.addColorStop(1, 'rgba(6, 5, 10, 0.94)');
+    ctx.fillStyle = ground;
+    ctx.fillRect(0, horizon, W, H - horizon);
+
+    // 7. 暗角
+    const vig = ctx.createRadialGradient(
+      W * 0.5, H * 0.48, minSide * 0.28,
+      W * 0.5, H * 0.48, minSide * 1.02
+    );
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.72)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, W, H);
+  }
+
+  // 标题随指针轻轻位移，制造纵深
+  const title = document.querySelector('.title');
+  let raf = 0;
+
+  function loop(t) {
+    draw(t);
+    if (title) {
+      title.style.transform =
+        `translate3d(${(-p.x * 12).toFixed(2)}px, ${(-p.y * 8).toFixed(2)}px, 0)`;
+    }
+    raf = requestAnimationFrame(loop);
+  }
+
+  resize();
+  window.addEventListener('resize', resize);
+
+  if (!reduce) {
+    raf = requestAnimationFrame(loop);
+  }
+  // 页面隐藏时停帧，别空转
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+    else if (!reduce && !raf) { raf = requestAnimationFrame(loop); }
+  });
+})();
 </script>
+
 </body>
 </html>
