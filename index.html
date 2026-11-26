@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>初升</title>
+<style>
+  :root {
+    --bg: #0a0b0e;
+    --fg: #e8eaed;
+    --dim: #8b93a1;
+    --line: #1e2128;
+    --accent: #7cc4ff;
+  }
+  @media (prefers-color-scheme: light) {
+    :root {
+      --bg: #fbfbfc;
+      --fg: #14161a;
+      --dim: #5c6572;
+      --line: #e3e6eb;
+      --accent: #0b6bcb;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.75 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+  }
+  main { width: 100%; max-width: 34rem; }
+
+  .mark {
+    font-size: 3.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    margin: 0 0 0.35rem;
+  }
+  .sub {
+    color: var(--dim);
+    font-size: 0.95rem;
+    margin: 0 0 2.5rem;
+  }
+  .sub span { color: var(--accent); }
+
+  hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 2rem 0;
+  }
+
+  .note {
+    margin: 0 0 2rem;
+    color: var(--fg);
+  }
+  .note strong { font-weight: 600; }
+
+  ul.links {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 2.5rem;
+  }
+  ul.links li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+  ul.links li:last-child { border-bottom: 0; }
+  ul.links .k {
+    flex: 0 0 6.5rem;
+    color: var(--dim);
+    font-size: 0.85rem;
+  }
+  ul.links a, ul.links .v {
+    color: var(--fg);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color .15s, color .15s;
+  }
+  ul.links a:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  footer {
+    color: var(--dim);
+    font-size: 0.8rem;
+    line-height: 1.9;
+  }
+  footer code {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+    font-size: 0.78rem;
+    color: var(--fg);
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <h1 class="mark">初升</h1>
+  <p class="sub"><span>chusheng.hidns.vip</span> · 私人小站</p>
+
+  <p class="note">
+    这里给自己和朋友留个落脚点。不放广告，不做索引，不欢迎搜索引擎。
+  </p>
+
+  <ul class="links">
+    <li><span class="k">联系方式</span><a href="mailto:hello@chusheng.hidns.vip">hello@chusheng.hidns.vip</a></li>
+    <li><span class="k">状态</span><span class="v">刚开张，还在往里搬东西</span></li>
+    <li><span class="k">更新</span><span class="v" id="built">—</span></li>
+  </ul>
+
+  <hr>
+
+  <footer>
+    <div>chu­sheng.hidns.vip · 由 <code>hidns.vip</code> 提供解析</div>
+    <div>本页仅供私人浏览，请勿转发</div>
+  </footer>
+
+</main>
+<script>
+  // 静态页没有构建时间，用文档自身的时间戳做占位，避免写死日期
+  document.getElementById('built').textContent = new Date().toLocaleDateString('zh-CN');
+</script>
+</body>
+</html>
